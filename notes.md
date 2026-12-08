@@ -8,12 +8,83 @@ Ce fichier est mis à jour au fil du TP 07 pour faire le pont entre **GitLab CI*
 
 | Concept | GitLab CI | GitHub Actions |
 | --- | --- | --- |
-| Emplacement du pipeline | Un fichier unique `.gitlab-ci.yml` à la racine (éventuellement découpé via `include:`) | Un ou plusieurs fichiers YAML dans `.github/workflows/` (ex. `.github/workflows/ci.yml`), chacun étant un workflow indépendant |
+| Emplacement du pipeline | Un fichier unique `.gitlab-ci.yml` à la racine (découpable via `include:`) | Un ou plusieurs fichiers YAML dans `.github/workflows/` (ex. `.github/workflows/ci.yml`) |
 | Hiérarchie | `pipeline` → `stages` → `jobs` → `script` | `workflow` → `jobs` → `steps` (`uses` ou `run`) |
-| Exécution des jobs par défaut | Séquentielle par `stage`, parallèle au sein d'un même `stage` | **Parallèle par défaut** entre tous les jobs d'un workflow (on ordonne avec `needs:`) |
-| Clonage du dépôt | **Automatique** au début de chaque job | **Explicite** : il faut appeler `actions/checkout` dans `steps` |
-| Environnement d'exécution | Conteneur Docker via `image:` (et sélection du runner via `tags:`) | Machine virtuelle complète via `runs-on: ubuntu-latest` (ou `container:` si on veut tourner dans une image Docker) |
+| Exécution des jobs par défaut | Séquentielle par `stage`, parallèle dans un même `stage` | **Parallèle par défaut** entre tous les jobs (dépendances via `needs:`) |
+| Clonage du dépôt | **Automatique** au début de chaque job | **Explicite** : il faut ajouter `uses: actions/checkout@v4` |
+| Environnement d'exécution | Conteneur Docker via `image:` (+ choix du runner via `tags:`) | VM complète via `runs-on: ubuntu-latest` (ou `container:` pour du Docker) |
 
 ---
 
-*(Les sections suivantes seront ajoutées à chaque étape du TP : déclencheurs & permissions, cache Maven, matrice, artifacts, badges, etc.)*
+## 2. Déclencheurs, permissions, étapes et cache (Étapes 3 à 5)
+
+### Déclencheurs (`on:` vs `workflow:rules` / `rules:`)
+
+En **GitLab CI**, on filtre généralement avec `rules:` (ou `workflow:rules:` au niveau pipeline) sur `$CI_PIPELINE_SOURCE` et `$CI_COMMIT_BRANCH` :
+
+```yaml
+# GitLab CI
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+```
+
+En **GitHub Actions**, on déclare des événements dans `on:` :
+
+```yaml
+# GitHub Actions
+on:
+  push:
+    branches: [main]
+  pull_request:
+```
+
+> **Point d'attention** : `pull_request:` sans filtre de branche se déclenche sur toute PR ouverte/mise à jour (équivalent de `$CI_PIPELINE_SOURCE == "merge_request_event"`).
+
+### Permissions du jeton (`permissions:` vs `CI_JOB_TOKEN`)
+
+- **GitLab CI** : `CI_JOB_TOKEN` hérite par défaut des droits de l'utilisateur qui lance le pipeline (avec des restrictions d'accès configurables dans *Settings > CI/CD > Job token permissions*).
+- **GitHub Actions** : `GITHUB_TOKEN` a ses droits déclarés **directement dans le YAML** via `permissions:`. Poser `permissions: contents: read` en tête du fichier applique le principe du moindre privilège à tout le workflow (lecture seule du code).
+
+### Actions réutilisables (`uses:`) et cache Maven
+
+En **GitLab CI**, on choisit souvent une image Docker pré-équipée (ex. `maven:3.9-eclipse-temurin-25`) et on déclare le cache manuellement sur `.m2/repository` :
+
+```yaml
+# GitLab CI
+build:
+  image: maven:3.9-eclipse-temurin-25
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  cache:
+    key:
+      files:
+        - pom.xml
+    paths:
+      - .m2/repository
+  script:
+    - mvn -B verify
+```
+
+En **GitHub Actions**, le runner `ubuntu-latest` est une VM : on compose des étapes (`steps`) avec des **Actions** (`uses:`) ou des commandes shell (`run:`). L'action `actions/setup-java@v4` avec `cache: maven` gère automatiquement :
+1. l'installation du JDK (`temurin` 25),
+2. le calcul de la clé de cache à partir du hash de `pom.xml`,
+3. la restauration au début du job (`Cache restored from key` ou `cache is not found`) et la sauvegarde en post-step dans `~/.m2/repository`.
+
+```yaml
+# GitHub Actions
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: mvn -B verify
+```
+
+> **Équivalence clé** : `uses:` (GitHub Actions) ≈ `component` / `include` / `image:` (GitLab CI), et `run:` ≈ `script:`.
