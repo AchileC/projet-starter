@@ -30,3 +30,33 @@
   Warning: No files were found with the provided path: dossier-inexistant/*.jar. No artifacts will be uploaded.
   ```
   Le job reste **vert** (`success`) et le run contient **0 artifact** (prédiction confirmée).
+
+---
+
+## TP 08
+
+### Étapes 2, 6 et 8 — Évolution de la couverture JaCoCo
+
+| Moment  | Tests | Couverture `Version` | Couverture `App` |
+| ------- | ----- | -------------------- | ---------------- |
+| étape 2 | 4     | 72 % (91/126)        | 0 % (0/103)      |
+| étape 6 | 7     | 75,7 % (103/136)     | 0 % (0/103)      |
+| étape 8 | 8     | 81,6 % (111/136)     | 0 % (0/103)      |
+
+### Étape 7 — Seuil JaCoCo (80 % sur `Version`)
+
+- Prédiction : le build va **échouer**, car la couverture d'instructions de `Version` à l'étape 6 est de `75,7 %` (< `80 %`).
+- Verdict JaCoCo :
+  ```text
+  [WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+  ```
+  (prédiction confirmée ; après ajout du test sur les versions négatives à l'étape 8, la couverture passe à `81,6 %` et `All coverage checks have been met.`)
+
+### Étape 12 — Défaut SpotBugs en PR
+
+- Prédiction : la PR `test/spotbugs-fail` va échouer sur SpotBugs (`ES_COMPARING_PARAMETER_STRING_WITH_EQ`), avec le même verdict qu'en local, et sans ouvrir d'Issue.
+- Ligne `[ERROR]` SpotBugs :
+  ```text
+  [ERROR] High: Comparison of String parameter using == or != in org.sebsy.cicd.Version.parse(String) [org.sebsy.cicd.Version] At Version.java:[line 22] ES_COMPARING_PARAMETER_STRING_WITH_EQ
+  ```
+- Lien du run rouge : https://github.com/AchileC/projet-starter/actions/runs/48077142078 (0 Issue ouverte, étape `Open issue on main failure` ignorée — prédiction confirmée).

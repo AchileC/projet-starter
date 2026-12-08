@@ -216,3 +216,66 @@ $VAR                        ──►  ${{ matrix.var }} / ${{ env.VAR }}
 artifacts: paths            ──►  uses: actions/upload-artifact@v7 (if-no-files-found: error)
 CI_JOB_TOKEN                ──►  GITHUB_TOKEN + permissions:
 ```
+
+---
+
+## 7. TP 08 — Tests, Quality Gate, Rapports et Rulesets
+
+### Qualité dans le build (`mvn -B verify`)
+
+Que l'on soit sur **GitLab CI** ou **GitHub Actions**, la bonne pratique est identique : les seuils et règles d'analyse statique (**JaCoCo**, **Checkstyle**, **SpotBugs**) vivent dans `pom.xml` (phase `verify`). Le pipeline se contente de lancer `mvn -B verify` → le verdict local est **strictement identique** au verdict CI.
+
+### Rapport de tests JUnit (`dorny/test-reporter` vs `artifacts:reports:junit`)
+
+En **GitLab CI**, l'affichage des tests JUnit dans la Merge Request est **natif** :
+
+```yaml
+# GitLab CI
+build:
+  script:
+    - mvn -B verify
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/*.xml
+```
+
+En **GitHub Actions**, il n'y a pas de parseur JUnit natif : on ajoute une étape avec une Action communautaire **pinnée par commit SHA** (`dorny/test-reporter`), et on lui accorde `checks: write` :
+
+```yaml
+# GitHub Actions
+jobs:
+  build:
+    permissions:
+      contents: read
+      checks: write
+      issues: write
+    steps:
+      # ...
+      - uses: dorny/test-reporter@d1b5dff021aa968b288b02285a8bf47471c5928a  # v3.2.0
+        if: always()
+        with:
+          name: Tests (JDK ${{ matrix.java }})
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+```
+
+> **Piège classique GitHub Actions** : un bloc `permissions:` défini au niveau d'un `job` **écrase** celui du workflow (il ne fusionne pas). Il faut donc répéter `contents: read`, sinon `actions/checkout` échoue !
+
+### Conditions d'étape et alerte sur échec de `main`
+
+| Besoin | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Exécuter même si l'étape précédente échoue | `when: always` (sur le job / `artifacts:`) ou `after_script:` | `if: always()` sur le `step` |
+| Exécuter uniquement en cas d'échec | `when: on_failure` | `if: failure()` sur le `step` |
+| Filtrer sur la branche `main` | `rules: - if: '$CI_COMMIT_BRANCH == "main"'` | `github.ref == 'refs/heads/main'` |
+| Créer une Issue automatiquement | Nécessite un Project Access Token + `curl` / `glab` (car `CI_JOB_TOKEN` ne crée pas d'issues) | Natif avec `gh issue create`, `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` et `permissions: issues: write` |
+| Pinner une dépendance CI de façon immuable | Image Docker par digest (`image: maven@sha256:...`) | Action par commit SHA (`uses: owner/action@<sha> # vX.Y.Z`) |
+
+### Bloquer la fusion d'une PR/MR rouge (Rulesets vs Protected Branches)
+
+| Concept | GitLab CI | GitHub |
+| --- | --- | --- |
+| Protection de `main` | *Settings → Repository → Protected branches* | *Settings → Rules → Rulesets* (cible : Default branch) |
+| Interdire le push direct | *Allowed to push and merge: No one* + MR obligatoire | *Require a pull request before merging* |
+| Exiger une CI verte | *Settings → Merge requests → Merge checks → Pipelines must succeed* (global au pipeline) | *Require status checks to pass* en listant **explicitement** chaque nom de job (`build (21)`, `build (25)`) |

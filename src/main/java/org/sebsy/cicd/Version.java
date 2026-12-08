@@ -41,7 +41,10 @@ public record Version(int major, int minor, int patch) implements Comparable<Ver
     return new Version(major, minor + 1, 0);
   }
 
-  // TODO (TP 08): nextMajor() — a breaking change resets minor AND patch.
+  /** A breaking change: the major moves and both minor and patch reset to zero. */
+  public Version nextMajor() {
+    return new Version(major + 1, 0, 0);
+  }
 
   @Override
   public int compareTo(Version other) {

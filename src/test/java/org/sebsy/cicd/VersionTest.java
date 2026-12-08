@@ -39,4 +39,39 @@ class VersionTest {
   void parse_rejects_garbage() {
     assertThrows(IllegalArgumentException.class, () -> Version.parse("1.4"));
   }
+
+  @Test
+  @DisplayName("a breaking change resets minor and patch")
+  void next_major_resets_minor_and_patch() {
+    Version version = Version.parse("1.4.2");
+
+    Version next = version.nextMajor();
+
+    assertEquals("2.0.0", next.toString());
+  }
+
+  @Test
+  @DisplayName("zero version 0.0.0 is valid")
+  void parse_accepts_zero_version() {
+    Version zero = Version.parse("0.0.0");
+
+    assertEquals(0, zero.major());
+    assertEquals(0, zero.minor());
+    assertEquals(0, zero.patch());
+  }
+
+  @Test
+  @DisplayName("major takes precedence over minor and patch")
+  void compare_major_takes_precedence() {
+    Version v2 = Version.parse("2.0.0");
+    Version v1 = Version.parse("1.99.99");
+
+    assertTrue(v2.compareTo(v1) > 0);
+  }
+
+  @Test
+  @DisplayName("negative version numbers are rejected")
+  void negative_number_is_rejected() {
+    assertThrows(IllegalArgumentException.class, () -> new Version(-1, 0, 0));
+  }
 }
