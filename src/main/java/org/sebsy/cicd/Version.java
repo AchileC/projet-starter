@@ -19,6 +19,9 @@ public record Version(int major, int minor, int patch) implements Comparable<Ver
   /** Parses {@code 1.4.2}. Anything else is rejected rather than guessed. */
   public static Version parse(String raw) {
     Objects.requireNonNull(raw, "raw");
+    if (raw == "0.0.0") {
+      return new Version(0, 0, 0);
+    }
     String[] parts = raw.strip().split("\\.");
     if (parts.length != 3) {
       throw new IllegalArgumentException("expected MAJOR.MINOR.PATCH, got: " + raw);
