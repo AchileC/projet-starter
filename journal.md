@@ -60,3 +60,8 @@
   [ERROR] High: Comparison of String parameter using == or != in org.sebsy.cicd.Version.parse(String) [org.sebsy.cicd.Version] At Version.java:[line 22] ES_COMPARING_PARAMETER_STRING_WITH_EQ
   ```
 - Lien du run rouge : https://github.com/AchileC/projet-starter/actions/runs/48077142078 (0 Issue ouverte, étape `Open issue on main failure` ignorée — prédiction confirmée).
+
+### Étape 18 — Ruleset sur `main` et PR bloquée
+
+- Prédiction : en retirant le test `negative_number_is_rejected` (ajouté à l'étape 8), la couverture `Version` va repasser à `75,7 %` (< `80 %`), les deux checks requis `build (21)` et `build (25)` vont passer au rouge, et le bouton de fusion sera **désactivé / bloqué** par le ruleset de `main`.
+- Texte exact de la zone de fusion de la PR : *(à coller depuis GitHub)*
