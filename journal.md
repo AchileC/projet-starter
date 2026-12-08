@@ -25,4 +25,8 @@
 
 - Prédiction : l'artifact téléchargé répondra `{"version":"0.1.0-SNAPSHOT"}` sur `/version` ; sans `if-no-files-found: error` sur un chemin inexistant, l'upload émettra un simple avertissement (`warn` par défaut), le job restera **vert**, et aucun artifact ne sera attaché au run.
 - Réponse `/version` de l'artifact téléchargé : `{"version":"0.1.0-SNAPSHOT"}`
-- Upload sur chemin inexistant (sans `if-no-files-found: error`) : *(ligne d'upload, couleur du job et contenu en artifacts à compléter)*
+- Upload sur chemin inexistant (sans `if-no-files-found: error`) :
+  ```text
+  Warning: No files were found with the provided path: dossier-inexistant/*.jar. No artifacts will be uploaded.
+  ```
+  Le job reste **vert** (`success`) et le run contient **0 artifact** (prédiction confirmée).

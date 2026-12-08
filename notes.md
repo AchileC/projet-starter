@@ -174,3 +174,44 @@ En **GitHub Actions**, la publication et la récupération d'artifacts sont **ex
 | Condition sur une étape | Pas de `if:` par ligne de `script:` (il faut un `if` bash ou un job séparé avec `rules:`) | `if:` natif sur chaque `step` (ex. `if: matrix.java == '25'`), sans `${{ }}` obligatoire |
 | Unicité des noms en matrice | Chaque job de matrice a ses propres artifacts | Un même `name:` ne peut pas être uploadé deux fois dans le même workflow run (d'où le `if: matrix.java == '25'`) |
 | Fichiers introuvables | Avertissement (`WARNING: ... no matching files`), job reste vert | Comportement configurable via `if-no-files-found:` (`warn` par défaut → job **vert** sans artifact ! Passer à `error` pour faire échouer le job) |
+
+---
+
+## 5. Badge de statut & bonus (Étape 11)
+
+### Badge de statut dans `README.md`
+
+- **GitLab CI** :
+  ```markdown
+  [![pipeline status](https://gitlab.com/<namespace>/<projet>/badges/main/pipeline.svg)](https://gitlab.com/<namespace>/<projet>/-/commits/main)
+  ```
+- **GitHub Actions** : un badge par fichier de workflow :
+  ```markdown
+  [![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
+  ```
+
+### Bonus utiles (équivalences rapides)
+
+| Besoin | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Annuler le run précédent sur un nouveau push | `interruptible: true` + *Auto-cancel redundant pipelines* | `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` |
+| Ordonner deux jobs | `stages:` ou `needs:` | `needs: [build]` |
+| Variables secrètes | *Settings > CI/CD > Variables* → `$MY_SECRET` | *Settings > Secrets and variables > Actions* → `${{ secrets.MY_SECRET }}` |
+| Exécution sur plusieurs OS | Runners dédiés sélectionnés par `tags: [linux]` / `tags: [windows]` | `strategy.matrix.os: [ubuntu-latest, windows-latest]` + `runs-on: ${{ matrix.os }}` |
+
+---
+
+## 6. Antisèche express (GitLab CI → GitHub Actions)
+
+```text
+.gitlab-ci.yml              ──►  .github/workflows/<nom>.yml
+workflow:rules / rules      ──►  on: (push, pull_request, ...)
+image: + tags:              ──►  runs-on: ubuntu-latest (+ container: optionnel)
+(clone auto)                ──►  uses: actions/checkout@v4
+script:                     ──►  steps: -> run:
+cache: key / paths          ──►  actions/setup-java (cache: maven) ou actions/cache
+parallel: matrix            ──►  strategy: matrix + fail-fast: false
+$VAR                        ──►  ${{ matrix.var }} / ${{ env.VAR }}
+artifacts: paths            ──►  uses: actions/upload-artifact@v7 (if-no-files-found: error)
+CI_JOB_TOKEN                ──►  GITHUB_TOKEN + permissions:
+```
