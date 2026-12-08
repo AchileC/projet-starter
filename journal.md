@@ -64,4 +64,9 @@
 ### Étape 18 — Ruleset sur `main` et PR bloquée
 
 - Prédiction : en retirant le test `negative_number_is_rejected` (ajouté à l'étape 8), la couverture `Version` va repasser à `75,7 %` (< `80 %`), les deux checks requis `build (21)` et `build (25)` vont passer au rouge, et le bouton de fusion sera **désactivé / bloqué** par le ruleset de `main`.
-- Texte exact de la zone de fusion de la PR : *(à coller depuis GitHub)*
+- Texte exact de la zone de fusion de la PR :
+  ```text
+  Required checks failing
+  Fix the failing required checks.
+  ```
+  Le bouton de fusion est bloqué par le ruleset tant que `build (21)` et `build (25)` sont rouges (prédiction confirmée).
