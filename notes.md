@@ -88,3 +88,50 @@ jobs:
 ```
 
 > **Équivalence clé** : `uses:` (GitHub Actions) ≈ `component` / `include` / `image:` (GitLab CI), et `run:` ≈ `script:`.
+
+---
+
+## 3. Matrice de jobs (`strategy.matrix` vs `parallel:matrix`) (Étapes 6 et 7)
+
+En **GitLab CI**, on duplique un job sur plusieurs valeurs de variables avec `parallel:matrix` :
+
+```yaml
+# GitLab CI
+build:
+  parallel:
+    matrix:
+      - JAVA_VERSION: ["21", "25"]
+  image: maven:3.9-eclipse-temurin-$JAVA_VERSION
+  script:
+    - mvn -B verify
+```
+
+En **GitHub Actions**, on utilise `strategy.matrix` et on injecte la variable via la syntaxe d'expression `${{ matrix.<nom> }}` :
+
+```yaml
+# GitHub Actions
+jobs:
+  build:
+    name: build (${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21', '25']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: mvn -B verify
+```
+
+| Aspect | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Syntaxe de matrice | `parallel: matrix:` (liste de dictionnaires de variables d'env) | `strategy: matrix:` (dictionnaire de listes) |
+| Accès à la variable | Variable shell `$JAVA_VERSION` | Expression YAML `${{ matrix.java }}` |
+| Comportement en cas d'échec d'une branche | Les autres branches continuent de tourner par défaut | **`fail-fast: true` par défaut** : l'échec d'une branche annule toutes les autres ! Il faut poser `fail-fast: false` pour obtenir le comportement GitLab CI |
+| Nom des jobs générés | `build: [21]`, `build: [25]` | `build (21)`, `build (25)` (personnalisable avec `name:`) |
+| Typage des valeurs | Toujours des chaînes (variables d'env) | Typé YAML (`25` entier vs `'25'` chaîne — mieux vaut mettre des guillemets `'21'`, `'25'` pour les comparaisons `if: matrix.java == '25'`) |
