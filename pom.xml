@@ -14,7 +14,7 @@
   <properties>
     <!-- 21, not 25: TP 07 builds this project on a JDK 21/25 matrix, and a floor at 25 would fail
          the 21 branch for nothing. The production image still runs on a 25 JRE. -->
-    <maven.compiler.release>25</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.14.4</junit.version>
     <surefire.version>3.6.0</surefire.version>

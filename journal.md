@@ -15,5 +15,14 @@
 ### Étape 7 — Matrice JDK 21/25 et échec `maven.compiler.release=25`
 
 - Prédiction : avec `maven.compiler.release` à `25`, la branche `build (21)` va échouer à la compilation (`release version 25 not supported`), tandis que `build (25)` va continuer de compiler et passer au vert grâce à `fail-fast: false`.
-- Message d'erreur exact de `build (21)` : *(à coller depuis les logs de `build (21)`)*
-- Branche qui compile encore : *(à confirmer après le run)*
+- Message d'erreur exact de `build (21)` :
+  ```text
+  [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project demo-cicd: Fatal error compiling: error: release version 25 not supported -> [Help 1]
+  ```
+- Branche qui compile encore : `build (25)` (vert, car `fail-fast: false` ne l'a pas annulée ; prédiction confirmée).
+
+### Étapes 9 et 10 — Artifact JAR et `if-no-files-found`
+
+- Prédiction : l'artifact téléchargé répondra `{"version":"0.1.0-SNAPSHOT"}` sur `/version` ; sans `if-no-files-found: error` sur un chemin inexistant, l'upload émettra un simple avertissement (`warn` par défaut), le job restera **vert**, et aucun artifact ne sera attaché au run.
+- Réponse `/version` de l'artifact téléchargé : *(à compléter)*
+- Upload sur chemin inexistant (sans `if-no-files-found: error`) : *(ligne d'upload, couleur du job et contenu en artifacts à compléter)*

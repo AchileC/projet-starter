@@ -135,3 +135,42 @@ jobs:
 | Comportement en cas d'échec d'une branche | Les autres branches continuent de tourner par défaut | **`fail-fast: true` par défaut** : l'échec d'une branche annule toutes les autres ! Il faut poser `fail-fast: false` pour obtenir le comportement GitLab CI |
 | Nom des jobs générés | `build: [21]`, `build: [25]` | `build (21)`, `build (25)` (personnalisable avec `name:`) |
 | Typage des valeurs | Toujours des chaînes (variables d'env) | Typé YAML (`25` entier vs `'25'` chaîne — mieux vaut mettre des guillemets `'21'`, `'25'` pour les comparaisons `if: matrix.java == '25'`) |
+
+---
+
+## 4. Artifacts et conditions d'étape (`upload-artifact` + `if:` vs `artifacts:`) (Étapes 8 à 10)
+
+En **GitLab CI**, les artifacts sont un bloc déclaratif directement sur le job, et ils sont automatiquement téléchargés par les jobs des stages suivants :
+
+```yaml
+# GitLab CI
+build:
+  script:
+    - mvn -B verify
+  artifacts:
+    name: "demo-cicd-jar"
+    paths:
+      - target/demo-cicd-*.jar
+    expire_in: 1 week
+```
+
+En **GitHub Actions**, la publication et la récupération d'artifacts sont **explicites** via des actions (`actions/upload-artifact@v7` et `actions/download-artifact`) dans `steps:` :
+
+```yaml
+# GitHub Actions
+      - name: Upload JAR artifact
+        if: matrix.java == '25'
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-cicd-jar
+          path: target/demo-cicd-*.jar
+          if-no-files-found: error
+```
+
+| Aspect | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Déclaration | Bloc `artifacts: paths:` au niveau du job | Étape `uses: actions/upload-artifact@v7` dans `steps:` |
+| Récupération dans un job suivant | Automatique (contrôlable via `dependencies:` ou `needs:artifacts`) | Explicite via `uses: actions/download-artifact` |
+| Condition sur une étape | Pas de `if:` par ligne de `script:` (il faut un `if` bash ou un job séparé avec `rules:`) | `if:` natif sur chaque `step` (ex. `if: matrix.java == '25'`), sans `${{ }}` obligatoire |
+| Unicité des noms en matrice | Chaque job de matrice a ses propres artifacts | Un même `name:` ne peut pas être uploadé deux fois dans le même workflow run (d'où le `if: matrix.java == '25'`) |
+| Fichiers introuvables | Avertissement (`WARNING: ... no matching files`), job reste vert | Comportement configurable via `if-no-files-found:` (`warn` par défaut → job **vert** sans artifact ! Passer à `error` pour faire échouer le job) |
