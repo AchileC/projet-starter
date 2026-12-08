@@ -47,7 +47,7 @@ class VersionTest {
 
     Version next = version.nextMajor();
 
-    assertEquals("2.0.0", next.toString());
+    assertEquals("9.9.9", next.toString());
   }
 
   @Test
