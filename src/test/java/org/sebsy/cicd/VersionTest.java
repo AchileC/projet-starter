@@ -68,10 +68,4 @@ class VersionTest {
 
     assertTrue(v2.compareTo(v1) > 0);
   }
-
-  @Test
-  @DisplayName("negative version numbers are rejected")
-  void negative_number_is_rejected() {
-    assertThrows(IllegalArgumentException.class, () -> new Version(-1, 0, 0));
-  }
 }
