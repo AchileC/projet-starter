@@ -195,6 +195,7 @@ En **GitHub Actions**, la publication et la récupération d'artifacts sont **ex
 | Besoin | GitLab CI | GitHub Actions |
 | --- | --- | --- |
 | Annuler le run précédent sur un nouveau push | `interruptible: true` + *Auto-cancel redundant pipelines* | `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` |
+| Mettre en file d'attente (ex. déploiement) | `resource_group:` | `concurrency: { group: ..., cancel-in-progress: false }` |
 | Ordonner deux jobs | `stages:` ou `needs:` | `needs: [build]` |
 | Variables secrètes | *Settings > CI/CD > Variables* → `$MY_SECRET` | *Settings > Secrets and variables > Actions* → `${{ secrets.MY_SECRET }}` |
 | Exécution sur plusieurs OS | Runners dédiés sélectionnés par `tags: [linux]` / `tags: [windows]` | `strategy.matrix.os: [ubuntu-latest, windows-latest]` + `runs-on: ${{ matrix.os }}` |
