@@ -83,8 +83,8 @@
 | taille de `maven:3.9-eclipse-temurin-25`      | 694 MB |
 | contexte avant `.dockerignore` (étape 5)      | 14.42 kB |
 | contexte après `.dockerignore`                | 7.43 kB |
-| premier build en CI (étape 7)                 |        |
-| second build en CI                            |        |
+| premier build en CI (étape 7)                 | 2 min 01 s (build: 102 s) |
+| second build en CI                            |                           |
 | visibilité du paquet à sa création (étape 12) |        |
 
 ### Étape 4 — Cache de couches Docker (`App.java` vs `pom.xml`)
@@ -107,3 +107,13 @@
   #13 [build 5/6] COPY src ./src
   #14 [build 6/6] RUN mvn -B clean package -DskipTests
   ```
+
+### Étape 9 — Échec volontaire du smoke test (`HEALTH=down`)
+
+- Prédiction : avec `-e HEALTH=down`, `/health` répondra 503 (`DOWN`), l'étape `Smoke test` affichera les logs du conteneur + `::error::/health KO` et échouera, et aucune étape suivante (login/push GHCR) ne s'exécutera.
+- Fin du log de l'étape `Smoke test` : *(à coller depuis la PR `test/smoke-fail`)*
+
+### Étape 11 — Tags publiés sur GHCR
+
+- Tags présents : *(à relever après fusion sur `main`)*
+- Tag qui désignera une autre image à la prochaine fusion sur `main` : *(à compléter)*
