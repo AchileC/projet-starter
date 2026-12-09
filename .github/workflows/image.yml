@@ -40,7 +40,7 @@ jobs:
 
       - name: Smoke test
         run: |
-          docker run -d --name app -p 8080:8080 "$IMAGE:ci"
+          docker run -d --name app -e HEALTH=down -p 8080:8080 "$IMAGE:ci"
           for i in $(seq 1 15); do curl -fs localhost:8080/health && break || sleep 1; done
           curl -fsS http://localhost:8080/health | grep -q '"UP"' \
             || { docker logs app; echo "::error::/health KO"; exit 1; }
