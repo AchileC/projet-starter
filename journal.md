@@ -85,7 +85,7 @@
 | contexte après `.dockerignore`                | 7.43 kB |
 | premier build en CI (étape 7)                 | 2 min 01 s (build: 102 s) |
 | second build en CI                            | 39 s (build: 16 s)        |
-| visibilité du paquet à sa création (étape 12) |        |
+| visibilité du paquet à sa création (étape 12) | Public (pull anonyme OK : `/health` = `{"status":"UP"}`, `/version` = `{"version":"0.1.0-SNAPSHOT"}`) |
 
 ### Étape 4 — Cache de couches Docker (`App.java` vs `pom.xml`)
 
@@ -122,5 +122,5 @@
 
 ### Étape 11 — Tags publiés sur GHCR
 
-- Tags présents : *(à relever après fusion sur `main`)*
-- Tag qui désignera une autre image à la prochaine fusion sur `main` : *(à compléter)*
+- Tags présents : `latest`, `sha-9870d2b`, `main`
+- Tags qui désigneront une autre image à la prochaine fusion sur `main` : `main` et `latest` (tags mobiles, contrairement à `sha-9870d2b` qui reste figé sur ce commit).
