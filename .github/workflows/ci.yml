@@ -54,6 +54,14 @@ jobs:
           path: target/demo-cicd-*.jar
           if-no-files-found: error
 
+      - name: Upload SBOM artifact
+        if: matrix.java == '25'
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-cicd-sbom
+          path: target/bom.json
+          if-no-files-found: error
+
       - name: Open issue on main failure
         if: failure() && github.ref == 'refs/heads/main' && matrix.java == '25'
         env:
