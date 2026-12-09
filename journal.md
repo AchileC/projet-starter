@@ -84,7 +84,7 @@
 | contexte avant `.dockerignore` (étape 5)      | 14.42 kB |
 | contexte après `.dockerignore`                | 7.43 kB |
 | premier build en CI (étape 7)                 | 2 min 01 s (build: 102 s) |
-| second build en CI                            |                           |
+| second build en CI                            | 39 s (build: 16 s)        |
 | visibilité du paquet à sa création (étape 12) |        |
 
 ### Étape 4 — Cache de couches Docker (`App.java` vs `pom.xml`)
@@ -111,7 +111,14 @@
 ### Étape 9 — Échec volontaire du smoke test (`HEALTH=down`)
 
 - Prédiction : avec `-e HEALTH=down`, `/health` répondra 503 (`DOWN`), l'étape `Smoke test` affichera les logs du conteneur + `::error::/health KO` et échouera, et aucune étape suivante (login/push GHCR) ne s'exécutera.
-- Fin du log de l'étape `Smoke test` : *(à coller depuis la PR `test/smoke-fail`)*
+- Fin du log de l'étape `Smoke test` (prédiction confirmée, aucune étape GHCR exécutée après) :
+  ```text
+  Run docker run -d --name app -e HEALTH=down -p 8080:8080 "$IMAGE:ci"
+  6c29e46f30c934f7285ebede5629b5790b0ec46a00f8e8a9ef99e44e6cb1d938
+  curl: (22) The requested URL returned error: 503
+  Error: /health KO
+  Error: Process completed with exit code 1.
+  ```
 
 ### Étape 11 — Tags publiés sur GHCR
 
