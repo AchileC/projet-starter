@@ -314,3 +314,35 @@ En **GitHub Actions**, `ubuntu-latest` est une **VM complète** avec le moteur D
 | Génération des tags & labels OCI | Construit à la main (`$CI_COMMIT_SHORT_SHA`, `$CI_COMMIT_REF_SLUG`) | Automatique via `docker/metadata-action@v6` |
 | Tester avant de publier | `docker build` → `docker run` + `curl` → `docker push` | `build-push-action` (`push: false`, `load: true`) → Smoke test → `login` + `build-push-action` (`push: true`, `if: github.event_name == 'push'`) |
 | Publication uniquement sur `main` | `rules: - if: '$CI_COMMIT_BRANCH == "main"'` | `if: github.event_name == 'push'` (avec `on: push: branches: [main]`) |
+
+---
+
+## 9. TP 10 — Sécurité : Trivy, épinglage SHA, Dependabot & SBOM
+
+### Scan de vulnérabilités d'image (Trivy vs GitLab Container Scanning)
+
+En **GitLab CI**, le scan d'image passe souvent par le template officiel `Jobs/Container-Scanning.gitlab-ci.yml` (qui utilise Trivy sous le capot) ou un job custom avec `aquasec/trivy`, en publiant un rapport JSON (`artifacts: reports: container_scanning:`) :
+
+```yaml
+# GitLab CI
+include:
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+
+container_scanning:
+  variables:
+    CS_IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+```
+
+En **GitHub Actions**, on place `aquasecurity/trivy-action` (épinglée par SHA) directement dans le job d'image **avant le `login`/`push` GHCR**, en séparant deux périmètres :
+- **`vuln-type: library`** avec `exit-code: '1'` (bloquant : vos dépendances applicatives, que vous maîtrisez) ;
+- **`vuln-type: os`** avec `exit-code: '0'` (rapport non bloquant : paquets système de l'image de base).
+
+### Épinglage par SHA & mises à jour automatisées
+
+| Concept | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Référence immuable d'une brique CI | `include:` avec `ref: <sha>` ou image Docker par digest `@sha256:...` | `uses: owner/action@<sha40> # vX.Y.Z` (les tags Git sont mutables !) |
+| Mises à jour automatiques de dépendances | **Renovate** (via pipeline/bot) ou intégration tierce | **Dependabot** natif via `.github/dependabot.yml` (`github-actions`, `maven`, ...) |
+| Dérogation temporaire à une CVE | `.trivyignore` (daté et justifié) ou *Vulnerability Dismissal* dans l'UI GitLab | `.trivyignore` (commentaire de justification + date d'expiration `exp:YYYY-MM-DD`) |
+| SBOM CycloneDX | `artifacts: reports: cyclonedx: target/bom.json` (ingéré nativement dans *Dependency List*) | `cyclonedx-maven-plugin` → `actions/upload-artifact` dans `ci.yml` (attaché à la release au TP 11) |
+| Onglet Sécurité (SARIF) | *Secure → Vulnerability report* (JSON GitLab) | *Security → Code scanning* via `github/codeql-action/upload-sarif` + `permissions: security-events: write` |

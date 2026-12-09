@@ -124,3 +124,31 @@
 
 - Tags présents : `latest`, `sha-9870d2b`, `main`
 - Tags qui désigneront une autre image à la prochaine fusion sur `main` : `main` et `latest` (tags mobiles, contrairement à `sha-9870d2b` qui reste figé sur ce commit).
+
+---
+
+## TP 10
+
+### Étape 1 — SHA de commit de `aquasecurity/trivy-action` (`v0.36.0`)
+
+```text
+a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8	refs/tags/v0.36.0
+ed142fd0673e97e23eac54620cfb913e5ce36c25	refs/tags/v0.36.0^{}
+```
+
+- La ligne qui désigne le **commit** est la seconde (`refs/tags/v0.36.0^{}` → `ed142fd0673e97e23eac54620cfb913e5ce36c25`) ; la première désigne l'objet tag annoté.
+
+### Étape 2 — Premier scan Trivy (`log4j-core` 2.14.1)
+
+- Prédiction : Trivy va détecter **CVE-2021-44228** (Log4Shell, `CRITICAL`) sur `org.apache.logging.log4j:log4j-core` `2.14.1` et bloquer le job avant `Log in to GHCR`.
+- Ligne complète de la CVE la plus grave + total de vulnérabilités : *(à coller depuis les logs Trivy de la PR)*
+
+### Étape 5 — Après mise à jour de `log4j`
+
+- Prédiction : les CVE `log4j` vont disparaître, mais des vulnérabilités `HIGH`/`CRITICAL` peuvent subsister dans les paquets **système (OS)** de l'image de base `eclipse-temurin:25-jre-noble` (Ubuntu).
+- Vulnérabilités subsistantes et composant concerné : *(à compléter après correction de `log4j`)*
+
+### Étape 13 — SBOM CycloneDX (`target/bom.json`)
+
+- Ligne `purl` de `log4j-core` : *(à coller)*
+- Nombre de composants dans `bom.json` et raison de l'exclusion de JUnit : *(à compléter)*
