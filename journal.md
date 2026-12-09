@@ -70,3 +70,57 @@
   Fix the failing required checks.
   ```
   Le bouton de fusion est bloqué par le ruleset tant que `build (21)` et `build (25)` sont rouges (prédiction confirmée).
+
+---
+
+## TP 09
+
+### Étapes 3, 5, 7 et 12 — Mesures Docker et GHCR
+
+| Mesure                                        | Valeur |
+| --------------------------------------------- | ------ |
+| taille de `demo-cicd:local` (étape 3)         | 443 MB |
+| taille de `maven:3.9-eclipse-temurin-25`      | 694 MB |
+| contexte avant `.dockerignore` (étape 5)      | 14.42 kB |
+| contexte après `.dockerignore`                | 7.43 kB |
+| premier build en CI (étape 7)                 | 2 min 01 s (build: 102 s) |
+| second build en CI                            | 39 s (build: 16 s)        |
+| visibilité du paquet à sa création (étape 12) |        |
+
+### Étape 4 — Cache de couches Docker (`App.java` vs `pom.xml`)
+
+- Prédiction modification `App.java` : la première instruction non `CACHED` sera `COPY src ./src` (puis `RUN mvn -B clean package -DskipTests`) ; `COPY pom.xml .` et `RUN mvn -B dependency:go-offline` resteront `CACHED`.
+- Prédiction modification `pom.xml` : la première instruction non `CACHED` sera `COPY pom.xml .`, ce qui invalidera aussi `RUN mvn -B dependency:go-offline` et toutes les couches suivantes.
+- Lignes `[build …]` après modif `App.java` (prédiction confirmée) :
+  ```text
+  #11 [build 2/6] WORKDIR /app — CACHED
+  #10 [build 3/6] COPY pom.xml . — CACHED
+  #12 [build 4/6] RUN mvn -B dependency:go-offline — CACHED
+  #13 [build 5/6] COPY src ./src
+  #14 [build 6/6] RUN mvn -B clean package -DskipTests
+  ```
+- Lignes `[build …]` après modif `pom.xml` (prédiction confirmée) :
+  ```text
+  #10 [build 2/6] WORKDIR /app — CACHED
+  #11 [build 3/6] COPY pom.xml .
+  #12 [build 4/6] RUN mvn -B dependency:go-offline
+  #13 [build 5/6] COPY src ./src
+  #14 [build 6/6] RUN mvn -B clean package -DskipTests
+  ```
+
+### Étape 9 — Échec volontaire du smoke test (`HEALTH=down`)
+
+- Prédiction : avec `-e HEALTH=down`, `/health` répondra 503 (`DOWN`), l'étape `Smoke test` affichera les logs du conteneur + `::error::/health KO` et échouera, et aucune étape suivante (login/push GHCR) ne s'exécutera.
+- Fin du log de l'étape `Smoke test` (prédiction confirmée, aucune étape GHCR exécutée après) :
+  ```text
+  Run docker run -d --name app -e HEALTH=down -p 8080:8080 "$IMAGE:ci"
+  6c29e46f30c934f7285ebede5629b5790b0ec46a00f8e8a9ef99e44e6cb1d938
+  curl: (22) The requested URL returned error: 503
+  Error: /health KO
+  Error: Process completed with exit code 1.
+  ```
+
+### Étape 11 — Tags publiés sur GHCR
+
+- Tags présents : *(à relever après fusion sur `main`)*
+- Tag qui désignera une autre image à la prochaine fusion sur `main` : *(à compléter)*

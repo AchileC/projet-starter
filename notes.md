@@ -279,3 +279,38 @@ jobs:
 | Protection de `main` | *Settings → Repository → Protected branches* | *Settings → Rules → Rulesets* (cible : Default branch) |
 | Interdire le push direct | *Allowed to push and merge: No one* + MR obligatoire | *Require a pull request before merging* |
 | Exiger une CI verte | *Settings → Merge requests → Merge checks → Pipelines must succeed* (global au pipeline) | *Require status checks to pass* en listant **explicitement** chaque nom de job (`build (21)`, `build (25)`) |
+
+---
+
+## 8. TP 09 — Image Docker, Cache Buildx et GHCR
+
+### Construire une image Docker en CI (VM native vs Docker-in-Docker)
+
+En **GitLab CI**, un job tourne déjà dans un conteneur Docker : pour builder une image, il faut ajouter un service **Docker-in-Docker** (`docker:dind`) ou utiliser Kaniko :
+
+```yaml
+# GitLab CI
+build-image:
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+```
+
+En **GitHub Actions**, `ubuntu-latest` est une **VM complète** avec le moteur Docker déjà actif : aucun `dind` requis. On utilise les actions officielles `docker/setup-buildx-action@v4`, `docker/login-action@v4`, `docker/metadata-action@v6` et `docker/build-push-action@v7`.
+
+### Tableau comparatif Docker & Registry
+
+| Concept | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Moteur Docker en CI | `services: [docker:dind]` ou Kaniko | Natif sur `ubuntu-latest` + `docker/setup-buildx-action@v4` |
+| Registre intégré | GitLab Container Registry (`$CI_REGISTRY` / `$CI_REGISTRY_IMAGE`, déjà en minuscules) | GitHub Container Registry (`ghcr.io`), casse à forcer en minuscules (`${GITHUB_REPOSITORY,,}`) |
+| Authentification au registre | `$CI_REGISTRY_USER` / `$CI_REGISTRY_PASSWORD` (fournis d'office) | `docker/login-action@v4` avec `secrets.GITHUB_TOKEN` + `permissions: packages: write` |
+| Partage d'une variable entre étapes | Persistant au sein d'un même `script:` (ou `artifacts:reports:dotenv` entre jobs) | Chaque `step` a son propre shell → `echo "VAR=val" >> "$GITHUB_ENV"`, lu via `${{ env.VAR }}` |
+| Cache de couches Docker | `--cache-from` sur le registre (`type=registry`) | Cache BuildKit natif via `cache-from: type=gha` et `cache-to: type=gha,mode=max` |
+| Génération des tags & labels OCI | Construit à la main (`$CI_COMMIT_SHORT_SHA`, `$CI_COMMIT_REF_SLUG`) | Automatique via `docker/metadata-action@v6` |
+| Tester avant de publier | `docker build` → `docker run` + `curl` → `docker push` | `build-push-action` (`push: false`, `load: true`) → Smoke test → `login` + `build-push-action` (`push: true`, `if: github.event_name == 'push'`) |
+| Publication uniquement sur `main` | `rules: - if: '$CI_COMMIT_BRANCH == "main"'` | `if: github.event_name == 'push'` (avec `on: push: branches: [main]`) |
