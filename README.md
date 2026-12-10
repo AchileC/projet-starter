@@ -14,7 +14,7 @@ curl -s localhost:8080/health       # {"status":"UP"}
 curl -s localhost:8080/version      # {"version":"0.1.0-SNAPSHOT"} — "dev" hors du jar
 ```
 
-`PORT` change le port d'écoute. `HEALTH=down` fait répondre `/health` en **503** : c'est
+`PORT` change le port d'écoute (par défaut `8080`). `HEALTH=down` fait répondre `/health` en **503** : c'est
 l'interrupteur de panne du TP 12, qui permet de provoquer un incident sans casser le code.
 
 ## Ce qu'il contient
