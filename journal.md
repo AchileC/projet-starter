@@ -193,3 +193,30 @@ ed142fd0673e97e23eac54620cfb913e5ce36c25	refs/tags/v0.36.0^{}
 
 - Première section des notes générées par `gh release create --generate-notes` : *(à coller)*
 - Ce que le `CHANGELOG.md` de release-please porte en plus : *(à compléter)*
+
+---
+
+## TP 12
+
+### Étape 3 — Environnement protégé `production` et approbation manuelle
+
+- Texte affiché en attente d'approbation : *(à coller depuis l'onglet Actions)*
+- Qui pourrait approuver à ma place d'après les réglages de `production` : **personne d'autre** (seul `AchileC` est configuré en *required reviewer*).
+
+### Étapes 6 et 7 — Déploiement, preuve `/version` et rollback
+
+- Déploiement dernière version (`1.0.2`, heure : *(à compléter)*) : *(sortie `/version` à coller)*
+- Rollback version précédente (`1.0.1`, heure : *(à compléter)*) : *(sortie `/version` à coller)*
+- Durée du rollback (du clic sur *Run workflow* au vert) : *(à compléter)*
+
+### Étapes 8 et 9 — Panne simulée (`HEALTH=down`) et retour arrière
+
+- Message d'échec de la sonde : *(à coller)*
+- Prédiction (heure : *(à compléter)*) : relancer `deploy.yml` sur `1.0.2` (ou `1.0.1`) avec `HEALTH=up`, temps estimé : ~45 s (approbation incluse).
+- Temps réel de retour : *(à compléter)*
+
+### Étape 10 — Post-mortem
+
+| Détecté à | Par | En (s) | Run de retour |
+| --------- | --- | ------ | ------------- |
+|           |     |        |               |

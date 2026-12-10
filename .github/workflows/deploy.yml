@@ -1,0 +1,68 @@
+name: Deploy
+
+permissions:
+  contents: read
+  packages: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag d'image à déployer (sans le v, ex. 1.0.2)"
+        required: true
+        type: string
+      health:
+        description: "Interrupteur de sonde HEALTH (up par défaut, down pour simuler une panne)"
+        required: false
+        default: "up"
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: http://localhost:8080
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Déployer la version demandée
+        env:
+          TAG: ${{ inputs.tag }}
+          HEALTH: ${{ inputs.health }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker rm -f app || true
+          docker run -d --name app -e HEALTH="$HEALTH" -p 8080:8080 "$IMAGE:$TAG"
+
+      - name: Vérifier /health et /version après déploiement
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          for i in $(seq 1 15); do
+            curl -fs http://localhost:8080/health && break || sleep 1
+          done
+          curl -fsS http://localhost:8080/health | grep -q '"UP"' \
+            || { docker logs app; echo "::error::/health KO"; exit 1; }
+          VERSION_JSON=$(curl -fsS http://localhost:8080/version)
+          echo "Réponse /version : $VERSION_JSON"
+          echo "$VERSION_JSON" | grep -q "\"$TAG\"" \
+            || { echo "::error::Version attendue $TAG, reçue $VERSION_JSON"; exit 1; }
+
+      - name: Tracer le déploiement dans une Issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh issue create \
+            --title "Déploiement $TAG : OK" \
+            --body "Déploiement de \`$TAG\` validé par /health et /version (run #${{ github.run_number }} : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
