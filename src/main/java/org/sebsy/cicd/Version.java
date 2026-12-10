@@ -3,7 +3,7 @@ package org.sebsy.cicd;
 import java.util.Objects;
 
 /**
- * A semantic version, as the course defines it: MAJOR.MINOR.PATCH.
+ * A semantic version, as the course defines it: MAJOR.MINOR.PATCH (SemVer 2.0.0).
  *
  * <p>This is the class the labs grow. It has no dependency and no I/O, so a unit test runs in
  * milliseconds and a coverage threshold means something.
