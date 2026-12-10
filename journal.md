@@ -168,21 +168,26 @@ ed142fd0673e97e23eac54620cfb913e5ce36c25	refs/tags/v0.36.0^{}
 
 | PR fusionnée | Version attendue (heure) | Version proposée |
 | ------------ | ------------------------ | ---------------- |
-| `fix: …`     | `0.1.1` (09:35)          |                  |
-| `feat: …`    | `0.2.0` (09:35)          |                  |
-| `feat!: …`   | `1.0.0` (09:35)          |                  |
+| `fix: …`     | `0.1.1` (09:35)          | `0.1.1`          |
+| `feat: …`    | `0.2.0` (09:35)          | `0.2.0`          |
+| `feat!: …`   | `1.0.0` (09:35)          | `1.0.0`          |
 
 ### Étapes 7 et 8 — Checks de la Release PR et mur du `GITHUB_TOKEN`
 
 - Prédiction (09:35) : **0 check** sur la Release PR créée par `release-please` (jeton `GITHUB_TOKEN`), puis **3 checks** (`build (21)`, `build (25)`, `image`) après fermeture et réouverture manuelle.
-- Constat avant réouverture (étape 7) : *(à compléter)*
-- Constat après réouverture (étape 8) : *(à compléter)*
+- Constat avant réouverture (étape 7) : **0/2** checks lancés (`build (21)` et `build (25)` restent en *Expected — Waiting for status to be reported*).
+- Constat après réouverture (étape 8) : **3 checks** déclenchés (`build (21)`, `build (25)`, `image`) — prédiction confirmée.
 
 ### Étape 9 — Première Release, CHANGELOG et non-déclenchement d'`image.yml`
 
-- Tag créé : *(à compléter)*
-- Trois premières lignes de `CHANGELOG.md` : *(à coller)*
-- `image.yml` lancé sur ce tag ? *(à compléter — jeton utilisé : `GITHUB_TOKEN`)*
+- Tag créé : `v1.0.0`
+- Trois premières lignes de `CHANGELOG.md` :
+  ```markdown
+  # Changelog
+
+  ## [1.0.0](https://github.com/AchileC/projet-starter/compare/v0.1.0...v1.0.0) (2026-12-10)
+  ```
+- `image.yml` lancé sur ce tag ? **Non** (`image.yml` ne s'est lancé que sur `push` vers `main`, pas sur le tag `v1.0.0`), car le tag a été poussé par le **`GITHUB_TOKEN`**.
 
 ### Étape 14 — Release manuelle (`v0.0.1-test`) vs `CHANGELOG.md`
 
