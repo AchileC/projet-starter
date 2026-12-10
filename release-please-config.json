@@ -1,0 +1,9 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "maven",
+      "skip-snapshot": true
+    }
+  },
+  "bootstrap-sha": "1ad94b6d8c32b0142377b1217c0e54244f7f5792"
+}
