@@ -4,7 +4,7 @@
 
   <groupId>org.sebsy</groupId>
   <artifactId>demo-cicd</artifactId>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
   <packaging>jar</packaging>
   <name>demo-cicd</name>
   <description>Service de demonstration du module CI/CD : health, version, calcul SemVer.</description>

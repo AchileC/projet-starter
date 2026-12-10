@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/AchileC/projet-starter/compare/v1.0.1...v1.0.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* ajouter le workflow de déploiement TP 12 et préparer la release 1.0.2 ([#27](https://github.com/AchileC/projet-starter/issues/27)) ([ed8d4be](https://github.com/AchileC/projet-starter/commit/ed8d4bee4806f7ed8a4242a9bcc522d91dea21a9))
+
 ## [1.0.1](https://github.com/AchileC/projet-starter/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 
