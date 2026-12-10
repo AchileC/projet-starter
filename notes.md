@@ -381,3 +381,35 @@ En **GitHub Actions**, **`release-please`** maintient en continu une **Release P
 | Passer une donnée d'un job à un autre | `artifacts: reports: dotenv:` | `jobs.<id>.outputs:` + `${{ needs.<id>.outputs.<nom> }}` |
 | Attacher un fichier (SBOM) à la Release | `release: assets: links:` (URL de Package Registry / Job artifact) | `gh release upload <tag> target/bom.json` avec `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` |
 | Release manuelle de secours | `glab release create` ou UI GitLab | `gh release create vX.Y.Z --generate-notes` (utilise le token **utilisateur**, donc déclenche `image.yml` !) |
+
+---
+
+## 11. TP 12 — Déploiement, Environnements, Approbation & Rollback
+
+### Déclenchement manuel avec paramètres (`workflow_dispatch` vs `when: manual` + `inputs:`)
+
+En **GitLab CI**, un déploiement manuel s'appuie sur `when: manual` et un `environment:` protégé (*Protected Environments* en Premium/Ultimate) :
+
+```yaml
+# GitLab CI
+deploy_prod:
+  stage: deploy
+  environment:
+    name: production
+    url: https://app.example.com
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - docker run -d --name app -p 8080:8080 "$CI_REGISTRY_IMAGE:$TAG"
+```
+
+En **GitHub Actions**, on utilise `on: workflow_dispatch:` avec `inputs:` typés, et un `environment: production` configuré avec des **Required reviewers** (gratuit sur dépôt public) :
+
+| Concept | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Déclenchement manuel paramétré | *Run pipeline* avec `variables:` / `spec: inputs:` + `when: manual` | `on: workflow_dispatch:` avec `inputs:` typés |
+| Environnement protégé + approbation | *Settings → CI/CD → Protected environments* (approbation requise) | *Settings → Environments → production* (*Required reviewers* + *Deployment branches: main*) |
+| Sécurité contre l'injection de script | Toujours citer `"$TAG"` en shell | **Ne jamais** interpoler `${{ inputs.tag }}` directement dans `run:` → passer par `env: TAG: ${{ inputs.tag }}` puis lire `"$TAG"` |
+| Rollback | Relancer le job de déploiement d'un pipeline précédent (ou *Environments → Rollback*) | Relancer `workflow_dispatch` en passant le tag immuable précédent (`1.0.1`) |
+| Traçabilité | Historique dans *Operate → Environments* | Onglet *Deployments* + Issue automatique (`gh issue create`) |
