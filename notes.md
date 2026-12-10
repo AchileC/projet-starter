@@ -346,3 +346,38 @@ En **GitHub Actions**, on place `aquasecurity/trivy-action` (épinglée par SHA)
 | Dérogation temporaire à une CVE | `.trivyignore` (daté et justifié) ou *Vulnerability Dismissal* dans l'UI GitLab | `.trivyignore` (commentaire de justification + date d'expiration `exp:YYYY-MM-DD`) |
 | SBOM CycloneDX | `artifacts: reports: cyclonedx: target/bom.json` (ingéré nativement dans *Dependency List*) | `cyclonedx-maven-plugin` → `actions/upload-artifact` dans `ci.yml` (attaché à la release au TP 11) |
 | Onglet Sécurité (SARIF) | *Secure → Vulnerability report* (JSON GitLab) | *Security → Code scanning* via `github/codeql-action/upload-sarif` + `permissions: security-events: write` |
+
+---
+
+## 10. TP 11 — Release automatisée (release-please & mur `GITHUB_TOKEN` vs GitLab CI)
+
+### Calcul de version et Release PR (`release-please` vs `semantic-release`)
+
+En **GitLab CI**, l'automatisation SemVer se fait souvent avec **`semantic-release`** (ou un job utilisant le mot-clé natif `release:` + `release-cli`), qui pousse directement le tag et crée la GitLab Release depuis un job de `main` :
+
+```yaml
+# GitLab CI (création de Release native sur tag)
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Creating release $CI_COMMIT_TAG"
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    description: 'Release $CI_COMMIT_TAG'
+```
+
+En **GitHub Actions**, **`release-please`** maintient en continu une **Release PR** (mettant à jour `pom.xml`, `CHANGELOG.md` et `.release-please-manifest.json`) à chaque fusion en squash sur `main`. La version ne sort que lorsque l'humain fusionne cette Release PR.
+
+### Le mur anti-boucle du jeton CI (`GITHUB_TOKEN` vs `CI_JOB_TOKEN`)
+
+| Comportement | GitLab CI | GitHub Actions |
+| --- | --- | --- |
+| Pousser un commit/tag depuis la CI | `CI_JOB_TOKEN` ne peut pas pousser par défaut → on utilise un **Project Access Token** (qui, lui, déclenche les pipelines sauf `-o ci.skip`) | `GITHUB_TOKEN` peut pousser/créer PR & tags (avec `permissions: contents: write, pull-requests: write`), **mais** tout événement créé par `GITHUB_TOKEN` **ne déclenche aucun autre workflow** (anti-boucle) |
+| Conséquence sur la Release PR | N/A (un PAT déclenche la CI de la MR) | La Release PR créée par `release-please` a **0 check** → il faut la fermer/rouvrir à la main (ou utiliser une GitHub App) |
+| Conséquence sur le tag `vX.Y.Z` | Un tag poussé par un PAT déclenche les jobs `if: $CI_COMMIT_TAG` | Le tag créé par `GITHUB_TOKEN` ne réveille **pas** `image.yml` → on enchaîne un job `image` via `needs: release` + `if: needs.release.outputs.release_created == 'true'` dans `release.yml` |
+| Passer une donnée d'un job à un autre | `artifacts: reports: dotenv:` | `jobs.<id>.outputs:` + `${{ needs.<id>.outputs.<nom> }}` |
+| Attacher un fichier (SBOM) à la Release | `release: assets: links:` (URL de Package Registry / Job artifact) | `gh release upload <tag> target/bom.json` avec `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` |
+| Release manuelle de secours | `glab release create` ou UI GitLab | `gh release create vX.Y.Z --generate-notes` (utilise le token **utilisateur**, donc déclenche `image.yml` !) |

@@ -159,3 +159,32 @@ ed142fd0673e97e23eac54620cfb913e5ce36c25	refs/tags/v0.36.0^{}
   "purl" : "pkg:maven/org.apache.logging.log4j/log4j-core@2.26.1?type=jar",
   ```
 - Nombre de composants : **2** (`log4j-core` et `log4j-api`). JUnit en est écarté car sa dépendance est déclarée avec `<scope>test</scope>` dans `pom.xml` (non embarquée dans la livraison).
+
+---
+
+## TP 11
+
+### Étapes 4 à 6 — Calcul de version par release-please
+
+| PR fusionnée | Version attendue (heure) | Version proposée |
+| ------------ | ------------------------ | ---------------- |
+| `fix: …`     | `0.1.1` (09:35)          |                  |
+| `feat: …`    | `0.2.0` (09:35)          |                  |
+| `feat!: …`   | `1.0.0` (09:35)          |                  |
+
+### Étapes 7 et 8 — Checks de la Release PR et mur du `GITHUB_TOKEN`
+
+- Prédiction (09:35) : **0 check** sur la Release PR créée par `release-please` (jeton `GITHUB_TOKEN`), puis **3 checks** (`build (21)`, `build (25)`, `image`) après fermeture et réouverture manuelle.
+- Constat avant réouverture (étape 7) : *(à compléter)*
+- Constat après réouverture (étape 8) : *(à compléter)*
+
+### Étape 9 — Première Release, CHANGELOG et non-déclenchement d'`image.yml`
+
+- Tag créé : *(à compléter)*
+- Trois premières lignes de `CHANGELOG.md` : *(à coller)*
+- `image.yml` lancé sur ce tag ? *(à compléter — jeton utilisé : `GITHUB_TOKEN`)*
+
+### Étape 14 — Release manuelle (`v0.0.1-test`) vs `CHANGELOG.md`
+
+- Première section des notes générées par `gh release create --generate-notes` : *(à coller)*
+- Ce que le `CHANGELOG.md` de release-please porte en plus : *(à compléter)*
