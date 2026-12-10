@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/AchileC/projet-starter/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* publier l'image Docker versionnée et le SBOM à chaque release ([#25](https://github.com/AchileC/projet-starter/issues/25)) ([a51f957](https://github.com/AchileC/projet-starter/commit/a51f9570f888168a07aa0082990a56a403f514bd))
+
 ## [1.0.0](https://github.com/AchileC/projet-starter/compare/v0.1.0...v1.0.0) (2026-12-10)
 
 
